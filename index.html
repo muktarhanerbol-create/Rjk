@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School iOS UI</title>
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+margin:0;
+background:#0b1220;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:10px;
+font-family:-apple-system, Arial;
+}
+
+/* PHONE */
+.phone{
+width:100%;
+max-width:420px;
+aspect-ratio:9/19.5;
+background:#000;
+border-radius:45px;
+padding:10px;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* SCREEN */
+.screen{
+width:100%;
+height:100%;
+background:#f2f2f7;
+border-radius:35px;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+position:relative;
+}
+
+/* NOTCH */
+.notch{
+position:absolute;
+top:0;
+left:50%;
+transform:translateX(-50%);
+width:140px;
+height:22px;
+background:#000;
+border-bottom-left-radius:15px;
+border-bottom-right-radius:15px;
+z-index:10;
+}
+
+/* STATUS */
+.status{
+display:flex;
+justify-content:space-between;
+padding:8px 14px;
+font-size:12px;
+font-weight:600;
+}
+
+/* HEADER */
+.header{
+text-align:center;
+font-weight:700;
+padding:6px;
+font-size:18px;
+}
+
+/* PAGE */
+.page{
+flex:1;
+overflow:hidden;
+display:none;
+}
+
+.active{
+display:flex;
+flex-direction:column;
+}
+
+/* CONTENT */
+.content{
+padding:12px;
+flex:1;
+display:flex;
+flex-direction:column;
+}
+
+/* CARD */
+.card{
+background:#fff;
+padding:12px;
+margin-bottom:10px;
+border-radius:14px;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* CHAT FIXED */
+.chatBox{
+flex:1;
+overflow:auto;
+background:#fff;
+padding:10px;
+border-radius:14px;
+}
+
+.msg{
+background:#e5e5ea;
+padding:8px;
+margin:6px 0;
+border-radius:12px;
+font-size:14px;
+}
+
+/* INPUT */
+.inputRow{
+display:flex;
+gap:5px;
+margin-top:10px;
+}
+
+.inputRow input{
+flex:1;
+padding:10px;
+border-radius:10px;
+border:1px solid #ddd;
+}
+
+/* TAB BAR */
+.tabbar{
+height:60px;
+display:flex;
+background:#fff;
+border-top:1px solid #ddd;
+flex-shrink:0;
+}
+
+.tabbar button{
+flex:1;
+border:none;
+background:none;
+font-size:12px;
+font-weight:600;
+color:#666;
+}
+
+.tabbar button.active{
+color:#007aff;
+}
+
+/* LOGIN */
+#loginScreen{
+position:absolute;
+inset:0;
+background:#f2f2f7;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:999;
+}
+
+/* DAY OVERLAY */
+#dayView{
+position:absolute;
+inset:0;
+background:#f2f2f7;
+display:none;
+flex-direction:column;
+z-index:999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+<div class="screen">
+
+<div class="notch"></div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+<div class="header"> SmartHigh Portal </div>
+
+<div style="display:flex;flex-direction:column;gap:10px;width:80%;">
+
+<input placeholder="Логин" style="padding:12px;border-radius:10px;border:1px solid #ddd;">
+<input type="password" placeholder="Пароль" style="padding:12px;border-radius:10px;border:1px solid #ddd;">
+
+<button onclick="enterApp()" style="
+padding:12px;
+border:none;
+border-radius:12px;
+background:#007aff;
+color:white;
+font-weight:600;
+font-size:16px;
+">
+Кіру
+</button>
+
+</div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+
+<div class="status">
+<span>09:41</span>
+<span>📶 🔋</span>
+</div>
+
+<div class="header">Home</div>
+
+<div class="content">
+
+<div class="card" onclick="openDay('monday')">📅 Дүйсенбі — Математика</div>
+<div class="card" onclick="openDay('tuesday')">📅 Сейсенбі — Физика</div>
+<div class="card" onclick="openDay('wednesday')">📅 Сәрсенбі — Информатика</div>
+<div class="card" onclick="openDay('thursday')">📅 Бейсенбі — Химия</div>
+<div class="card" onclick="openDay('friday')">📅 Жұма — Емтихан</div>
+<div class="card" onclick="openDay('saturday')">📅 Сенбі — Демалыс</div>
+<div class="card" onclick="openDay('sunday')">📅 Жексенбі — Демалыс</div>
+
+</div>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="page">
+
+<div class="status">
+<span>09:41</span>
+<span>📶 🔋</span>
+</div>
+
+<div class="header">Chat</div>
+
+<div class="content">
+
+<div class="chatBox" id="chatBox">
+<div class="msg">Айдана: Ертең емтихан бар ма?</div>
+<div class="msg">Мұғалім: Иә, 10:00–11:30</div>
+<div class="msg">Ербол: Жарайды 👍</div>
+<div class="msg">Аружан: Мен дайынмын</div>
+<div class="msg">Мұғалім: Барлығы дайын болсын</div>
+</div>
+
+<div class="inputRow">
+<input id="chatInput" placeholder="Хабарлама...">
+<button onclick="sendMsg()">Send</button>
+</div>
+
+</div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="page">
+
+<div class="status">
+<span>09:41</span>
+<span>📶 🔋</span>
+</div>
+
+<div class="header">Results</div>
+
+<div class="content">
+
+<div class="card">
+<b>Ербол</b><br>
+Баға: 5<br>
+Пікір: Өте жақсы
+</div>
+
+<div class="card">
+<b>Айдана</b><br>
+Баға: 4<br>
+Пікір: Жақсы
+</div>
+
+<div class="card">
+<b>Аружан</b><br>
+Баға: 5<br>
+Пікір: Белсенді
+</div>
+
+<div class="card">
+<b>Ерлан</b><br>
+Баға: 4<br>
+Пікір: Жақсы орындаған
+</div>
+
+<div class="card">
+<b>Айдана</b><br>
+Баға: 5<br>
+Пікір: Өте жақсы нәтиже
+</div>
+
+<div class="card">
+<b>Нұрсұлтан</b><br>
+Баға: 3<br>
+Пікір: Қосымша дайындық керек
+</div>
+
+<div class="card">
+<b>Мадина</b><br>
+Баға: 5<br>
+Пікір: Тапсырманы толық орындады
+</div>
+
+<div class="card">
+<b>Дамир</b><br>
+Баға: 4<br>
+Пікір: Тұрақты жақсы деңгей
+</div>
+
+</div>
+</div>
+
+<!-- DAY OVERLAY -->
+<div id="dayView">
+
+<div class="status">
+<span>09:41</span>
+<span>📶 🔋</span>
+</div>
+
+<div class="header" id="dayTitle"></div>
+
+<div class="content">
+
+<div class="card" id="dayInfo"></div>
+
+<button onclick="closeDay()" style="
+padding:12px;
+border:none;
+border-radius:10px;
+background:#007aff;
+color:white;
+font-weight:600;
+">
+⬅ Артқа
+</button>
+
+</div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tabbar">
+<button class="active" onclick="showTab('home', this)">🏠<br>Home</button>
+<button onclick="showTab('chat', this)">💬<br>Chat</button>
+<button onclick="showTab('results', this)">📊<br>Results</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+/* LOGIN */
+function enterApp(){
+document.getElementById("loginScreen").style.display="none";
+}
+
+/* TAB */
+function showTab(id, btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+
+document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+
+/* CHAT */
+function sendMsg(){
+let input = document.getElementById("chatInput");
+if(!input.value) return;
+
+document.getElementById("chatBox").innerHTML +=
+`<div class="msg">Оқушы: ${input.value}</div>`;
+
+input.value="";
+}
+
+/* DAYS */
+const days = {
+monday:{name:"Дүйсенбі", subject:"Математика", time:"09:00–10:30", teacher:"Айбек Нұрланұлы"},
+tuesday:{name:"Сейсенбі", subject:"Физика", time:"10:00–11:30", teacher:"Динара Ермекқызы"},
+wednesday:{name:"Сәрсенбі", subject:"Информатика", time:"09:00–10:30", teacher:"Ерлан Төлегенұлы"},
+thursday:{name:"Бейсенбі", subject:"Химия", time:"10:00–11:30", teacher:"Айгерім Сейітова"},
+friday:{name:"Жұма", subject:"Емтихан", time:"10:00–11:30", teacher:"Комиссия"},
+saturday:{name:"Сенбі", subject:"Демалыс", time:"—", teacher:"—"},
+sunday:{name:"Жексенбі", subject:"Демалыс", time:"—", teacher:"—"}
+};
+
+function openDay(d){
+let x = days[d];
+
+document.getElementById("dayTitle").innerText = x.name;
+
+document.getElementById("dayInfo").innerHTML = `
+<b>Пән:</b> ${x.subject}<br><br>
+<b>Уақыты:</b> ${x.time}<br><br>
+<b>Мұғалім:</b> ${x.teacher}
+`;
+
+document.getElementById("dayView").style.display = "flex";
+}
+
+function closeDay(){
+document.getElementById("dayView").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
